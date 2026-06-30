@@ -27,7 +27,7 @@
             padding: 50px;
             border-radius: 20px;
             box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-            max-width: 500px;
+            max-width: 600px;
             animation: slideIn 0.6s ease-out;
         }
 
@@ -76,7 +76,7 @@
         p {
             color: #333;
             font-size: 1.2em;
-            margin-bottom: 30px;
+            margin-bottom: 20px;
             line-height: 1.6;
         }
 
@@ -117,6 +117,63 @@
             background: #d0d0d0;
         }
 
+        /* Form Styles */
+        .form-section {
+            display: none;
+            margin-top: 30px;
+            text-align: left;
+        }
+
+        .form-section.show {
+            display: block;
+            animation: slideIn 0.6s ease-out;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            color: #333;
+            font-weight: bold;
+            margin-bottom: 8px;
+            font-size: 1em;
+        }
+
+        input[type="date"],
+        input[type="time"],
+        select {
+            width: 100%;
+            padding: 12px;
+            font-size: 1em;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            background: white;
+            color: #333;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        input[type="date"]:focus,
+        input[type="time"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #764ba2;
+            box-shadow: 0 0 10px rgba(118, 75, 162, 0.3);
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .submit-btn:hover {
+            transform: scale(1.02);
+        }
+
         .success-message {
             display: none;
             margin-top: 30px;
@@ -126,15 +183,17 @@
             animation: celebrate 0.6s ease-out;
         }
 
-        @keyframes celebrate {
-            0% {
-                opacity: 0;
-                transform: scale(0.5);
-            }
-            100% {
-                opacity: 1;
-                transform: scale(1);
-            }
+        .success-message.show {
+            display: block;
+        }
+
+        .date-summary {
+            background: #f0f0f0;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            color: #333;
+            font-size: 1.1em;
         }
 
         .confetti {
@@ -154,25 +213,62 @@
     <div class="container">
         <h1>✨ A Special Question ✨</h1>
         <div class="emoji">💕</div>
-        <p id="question">Would you like to go on a date with me?</p>
-        
-        <div class="button-container" id="buttons">
-            <button class="yes-btn" onclick="yesClicked()">Yes! 😊</button>
-            <button class="no-btn" onclick="noClicked()">No</button>
+
+        <!-- Initial Question -->
+        <div id="initialQuestion">
+            <p>Would you like to go on a date with me?</p>
+            <div class="button-container">
+                <button class="yes-btn" onclick="yesClicked()">Yes! 😊</button>
+                <button class="no-btn" onclick="noClicked()">No</button>
+            </div>
         </div>
 
+        <!-- Date Details Form -->
+        <div class="form-section" id="formSection">
+            <p style="margin-bottom: 30px; font-size: 1.3em; color: #764ba2;">
+                💕 Let's plan our date! 💕
+            </p>
+
+            <form onsubmit="submitDate(event)">
+                <div class="form-group">
+                    <label for="dateInput">📅 What day would you like to go out?</label>
+                    <input type="date" id="dateInput" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="timeInput">⏰ What time?</label>
+                    <input type="time" id="timeInput" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="monthInput">🗓️ When? (Choose a timeframe)</label>
+                    <select id="monthInput" required>
+                        <option value="">Select an option...</option>
+                        <option value="This week">This week</option>
+                        <option value="Next week">Next week</option>
+                        <option value="This month">This month</option>
+                        <option value="Next month">Next month</option>
+                        <option value="Whenever works">Whenever works for you</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="submit-btn">Submit 💌</button>
+            </form>
+        </div>
+
+        <!-- Success Message -->
         <div class="success-message" id="successMessage">
-            🎉 Yay! I'm so excited! 💕<br>
-            <br>
-            Looking forward to spending time with you! 😄
+            <div class="emoji">🎉</div>
+            <p>Yay! I'm so excited! 💕</p>
+            <p>I can't wait to spend time with you!</p>
+            <div class="date-summary" id="dateSummary"></div>
         </div>
     </div>
 
     <script>
         function yesClicked() {
-            document.getElementById('buttons').classList.add('hidden');
-            document.getElementById('successMessage').style.display = 'block';
-            createConfetti();
+            document.getElementById('initialQuestion').classList.add('hidden');
+            document.getElementById('formSection').classList.add('show');
         }
 
         function noClicked() {
@@ -189,6 +285,45 @@
                 noBtn.style.left = '0';
                 noBtn.style.top = '0';
             }, 500);
+        }
+
+        function submitDate(event) {
+            event.preventDefault();
+
+            const date = document.getElementById('dateInput').value;
+            const time = document.getElementById('timeInput').value;
+            const month = document.getElementById('monthInput').value;
+
+            // Format date nicely
+            const dateObj = new Date(date + 'T00:00:00');
+            const formattedDate = dateObj.toLocaleDateString('en-US', { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            });
+
+            // Format time nicely
+            const [hours, minutes] = time.split(':');
+            const ampm = hours >= 12 ? 'PM' : 'AM';
+            const displayHours = hours % 12 || 12;
+            const formattedTime = `${displayHours}:${minutes} ${ampm}`;
+
+            // Show summary
+            const summary = `
+                📅 Date: ${formattedDate}<br>
+                ⏰ Time: ${formattedTime}<br>
+                🗓️ When: ${month}
+            `;
+
+            document.getElementById('dateSummary').innerHTML = summary;
+
+            // Hide form and show success
+            document.getElementById('formSection').classList.remove('show');
+            document.getElementById('formSection').classList.add('hidden');
+            document.getElementById('successMessage').classList.add('show');
+
+            createConfetti();
         }
 
         function createConfetti() {
